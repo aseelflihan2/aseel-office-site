@@ -1,0 +1,2 @@
+task_id,title,channel,platform,stage,stage_name,status,waiting_on,last_update,relay_last_check,relay_last_check_note
+sample-task-1,مهمة تجريبية,whatsapp,phone,2,المرحلة الثانية,قيد الانتظار,قرار المالك على نموذج,2026-01-05T09:30:00Z,2026-01-05T09:25:00Z,مثال فقط
