@@ -1,0 +1,5 @@
+time,msg_id,author,author_source,text,kind,reply_to,expert_id,account
+2026-01-05T09:12:00Z,r-sample-0001,owner,owner,مثال: أُرسلت مسودة إلى خبير للتجربة,relay-sent,,gemini,sample-account
+2026-01-05T09:14:00Z,r-sample-0002,owner,owner,مثال: تعليمات دائمة للتجربة,instruction,,, 
+2026-01-05T09:20:00Z,r-sample-0003,owner,owner,مثال: ملاحظة على المهمة التجريبية,note,,,
+2026-01-05T09:30:00Z,r-sample-0004,owner,owner,مثال: سجل تنفيذ تجريبي,log,,,
