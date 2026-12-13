@@ -1,0 +1,187 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خط عمل أسيل</title>
+<style>
+  :root{
+    --bg:#f2f0ea; --card:#fffdfa; --ink:#1e1b16; --muted:#6f6a60; --line:#e5e0d5;
+    --accent:#7a5c2e; --accent-soft:#efe5d2; --ok:#2f7d4f; --ok-soft:#e2f1e7;
+    --wait:#8a5a00; --wait-soft:#fbf0d7; --bad:#8d3a2e; --bad-soft:#f8e6e1;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);
+    font-family:"SF Arabic","Segoe UI",system-ui,-apple-system,sans-serif;
+    -webkit-text-size-adjust:100%}
+  .app{position:fixed;inset:0;height:calc(100% - 12px);max-height:calc(100% - 12px);overflow:hidden;display:flex;flex-direction:column;padding:10px 14px 4px;gap:6px}
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex:0 0 auto}
+  .title{font-size:19px;font-weight:700;margin:0;letter-spacing:-.2px}
+  .sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .pill{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
+    border-radius:999px;padding:5px 10px;font-size:11px;color:var(--muted);flex:0 0 auto}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+  .truth{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;
+    background:var(--accent-soft);border-radius:11px;padding:7px 10px;font-size:10.5px;color:#5d4a24;line-height:1.45}
+  .room{position:relative;flex:0 0 auto;background:linear-gradient(180deg,#faf8f3,#f6f2e9);
+    border:1px solid var(--line);border-radius:16px;padding:9px 9px 10px}
+  .room:before{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;
+    background-image:radial-gradient(#dcd5c6 1px,transparent 1px);background-size:14px 14px;opacity:.5}
+  .room>*{position:relative}
+  .rtag{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);margin:0 3px 5px}
+  .rtag b{font-weight:600;color:#6b5b3d}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .desk{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:7px 9px;display:flex;flex-direction:column;gap:3px;min-height:56px}
+  .row1{display:flex;align-items:center;gap:7px}
+  .av{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:11.5px;
+    font-weight:700;background:var(--accent-soft);color:#6b4f24;flex:0 0 auto}
+  .nm{font-size:13px;font-weight:700;line-height:1.05}
+  .rl{font-size:9.5px;color:var(--muted);margin-top:1px;line-height:1.2}
+  .chip{margin-top:auto;display:inline-flex;align-items:center;gap:5px;align-self:flex-start;
+    font-size:9.5px;border-radius:999px;padding:3px 7px;line-height:1.1}
+  .chip.ok{background:var(--ok-soft);color:var(--ok)}
+  .chip.wait{background:var(--wait-soft);color:var(--wait)}
+  .chip.bad{background:var(--bad-soft);color:var(--bad)}
+  .chip i{width:5px;height:5px;border-radius:50%;background:currentColor;display:block}
+  .corridor{flex:0 0 auto;height:13px;position:relative;margin:0 10px}
+  .stem{position:absolute;left:26%;top:-10px;bottom:-10px;width:1px;background:#ddd3c0}
+  .stem:after{content:"";position:absolute;left:-2.5px;bottom:-3px;width:6px;height:6px;border-radius:50%;background:#c6b389}
+  .queue{flex:0 1 auto;min-height:0;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column}
+  .qhead{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;border-bottom:1px solid var(--line)}
+  .qhead span{font-size:11.5px;font-weight:700}
+  .qhead em{font-style:normal;font-size:10px;color:var(--muted)}
+  .q{display:flex;align-items:center;gap:8px;padding:4px 12px;border-bottom:1px solid #f3efe7}
+  .q:last-child{border-bottom:0}
+  .qt{font-size:11.5px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+  .qm{font-size:9.5px;color:var(--muted);margin-top:2px}
+  .st{margin-inline-start:auto;font-size:9px;padding:3px 7px;border-radius:8px;white-space:nowrap}
+  .st.waiting{background:var(--wait-soft);color:var(--wait)}
+  .st.done{background:var(--ok-soft);color:var(--ok)}
+  .st.failed{background:var(--bad-soft);color:var(--bad)}
+  .st.durable{background:#eef0f5;color:#4a5573}
+  .chat{flex:1 1 auto;min-height:44px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+  .chead{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;border-bottom:1px solid var(--line)}
+  .chead span{font-size:11.5px;font-weight:700}
+  .chead em{font-style:normal;font-size:9.5px;color:var(--muted)}
+  .cbody{flex:1;display:grid;place-items:center;padding:2px 14px;text-align:center}
+  .empty{font-size:10.5px;color:#9a9384;line-height:1.45}
+  .composer{display:flex;gap:7px;padding:6px;border-top:1px solid var(--line)}
+  .composer input{flex:1;border:1px dashed #e0d9cb;background:#fbf9f4;border-radius:10px;padding:7px 10px;
+    font:inherit;font-size:11px;color:#a9a293}
+  .send{border:0;border-radius:10px;background:#e9e3d6;color:#a9a293;font:inherit;font-size:11px;
+    font-weight:600;padding:7px 14px}
+  .foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    font-size:9px;color:#a49d90;padding:0 2px}
+  .err{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div>
+      <h1 class="title">خط عمل أسيل</h1>
+      <div class="sub">مكتب العمليات · غرفة واحدة</div>
+    </div>
+    <div class="pill"><span class="dot"></span>للمالك وحده</div>
+  </div>
+  <div class="truth" id="truth">جارٍ قراءة الجدول…</div>
+  <div class="room" id="lead"></div>
+  <div class="corridor"><div class="stem"></div></div>
+  <div class="room" id="experts"></div>
+  <div class="queue" id="queue"></div>
+  <div class="chat">
+    <div class="chead"><span>المحادثة المؤقتة</span><em id="cnote">لا تُحفظ خارج الجلسة</em></div>
+    <div class="cbody"><div class="empty" id="cbody">معطّلة حتى تفتحها بنفسك.</div></div>
+    <div class="composer"><input id="in" placeholder="اكتب رسالتك…" disabled><button class="send" id="send" disabled>أرسل</button></div>
+  </div>
+  <div class="foot"><span>لا شيء يُنشر من هذه الصفحة</span><span>عرض قراءة فقط</span></div>
+</div>
+<script>
+var S = null;
+
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function fmt(iso){
+  if(!iso) return '';
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  try{
+    return new Intl.DateTimeFormat('ar',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Makassar'}).format(d);
+  }catch(e){ return d.toISOString().slice(0,16).replace('T',' '); }
+}
+
+function oldest(){
+  var cands = [];
+  if(S.task && S.task.lastUpdate) cands.push(S.task.lastUpdate);
+  if(S.relay && S.relay.lastCheck) cands.push(S.relay.lastCheck);
+  (S.queue||[]).forEach(function(q){ if(q.at) cands.push(q.at); });
+  (S.experts||[]).forEach(function(x){ if(x.lastAt) cands.push(x.lastAt); });
+  var ts = cands.map(function(x){ return new Date(x).getTime(); }).filter(function(n){ return !isNaN(n); });
+  if(!ts.length) return '';
+  return new Date(Math.min.apply(null, ts)).toISOString();
+}
+
+function desk(o){
+  var chipCls = o.chipClass || 'wait';
+  var chipTxt = o.chip || 'بلا تحقق مسجّل';
+  return '<div class="desk">' +
+    '<div class="row1"><div class="av">' + esc(o.initial) + '</div>' +
+    '<div><div class="nm">' + esc(o.name) + '</div><div class="rl">' + esc(o.role) + '</div></div></div>' +
+    '<div class="chip ' + chipCls + '"><i></i>' + esc(chipTxt) + '</div></div>';
+}
+
+function render(){
+  var t = S.task || {};
+  var waiting = (S.queue||[]).filter(function(q){ return q.status === 'waiting'; }).length;
+  var old = oldest();
+  var tr = document.getElementById('truth');
+  tr.innerHTML = '<span><b>أقدم تحقق بين الحالات: ' + (old ? esc(fmt(old)) : 'لا يوجد وقت مسجّل') + '</b> · لا بثّ حيّ ولا حركة</span>' +
+    '<span>' + (waiting ? (waiting + ' بند ينتظر إقرارك') : 'لا بند ينتظر إقرارك') + ' · قراءة عند فتح الصفحة فقط</span>';
+
+  var lead = '<div class="rtag"><b>قاعة القيادة</b> · القرار والتنسيق</div><div class="grid2">';
+  lead += desk({initial:'أ', name:'أسيل', role:'المالك · القرار',
+    chip: t.lastUpdate ? ('تحديث ' + fmt(t.lastUpdate)) : 'لا تحديث مسجّل',
+    chipClass: t.lastUpdate ? 'ok' : 'wait'});
+  lead += desk({initial:'و', name:'الوسيط', role:'ينفّذ ويُبلّغ',
+    chip: S.relay && S.relay.lastCheck ? ('تحقق ' + fmt(S.relay.lastCheck)) : 'بلا تحقق مسجّل',
+    chipClass: S.relay && S.relay.lastCheck ? 'ok' : 'wait'});
+  lead += '</div>';
+  document.getElementById('lead').innerHTML = lead;
+
+  var ex = '<div class="rtag"><b>غرفة الخبراء</b> · يُستشارون قبل كل قرار</div><div class="grid2">';
+  (S.experts||[]).filter(function(x){ return !x.optional; }).forEach(function(x){
+    ex += desk({initial: String(x.name||'').charAt(0), name: x.name, role: x.role,
+      chip: x.lastAt ? ('تحقق ' + fmt(x.lastAt)) : 'بلا تحقق مسجّل',
+      chipClass: x.lastAt ? (x.lastOk === false ? 'bad' : 'ok') : 'wait'});
+  });
+  ex += '</div>';
+  document.getElementById('experts').innerHTML = ex;
+
+  var all = S.queue || [];
+  var shown = all.slice(0, 3);
+  var q = '<div class="qhead"><span>قائمة العمل</span><em>' + all.length + ' بند · تظهر الأحدث' + (all.length > shown.length ? (' (' + shown.length + ')') : '') + '</em></div>';
+  if(!(S.queue||[]).length){
+    q += '<div class="q"><div><div class="qt">لا بنود مسجّلة في الجدول بعد</div><div class="qm">تظهر هنا حين تُكتب</div></div></div>';
+  }
+  shown.forEach(function(it){
+    q += '<div class="q"><div style="min-width:0"><div class="qt">' + esc(it.title) + '</div>' +
+      '<div class="qm">' + esc(it.meta) + (it.at ? (' · ' + esc(fmt(it.at))) : '') + '</div></div>' +
+      '<div class="st ' + esc(it.status) + '">' + esc(it.statusLabel || it.status) + '</div></div>';
+  });
+  document.getElementById('queue').innerHTML = q;
+
+  if(S.chatNotice) document.getElementById('cbody').textContent = S.chatNotice;
+  document.getElementById('cnote').textContent = S.chatEnabled ? 'مفتوحة' : 'مغلقة الآن';
+}
+
+google.script.run
+  .withSuccessHandler(function(s){ S = s; render(); })
+  .withFailureHandler(function(e){
+    document.getElementById('truth').innerHTML = '<span class="err">تعذر قراءة الجدول: ' + esc(e && e.message ? e.message : 'خطأ غير معروف') + '</span>';
+  })
+  .getOfficeState();
+</script>
+</body>
+</html>
