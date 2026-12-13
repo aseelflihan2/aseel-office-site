@@ -96,7 +96,7 @@
     <div class="cbody"><div class="empty" id="cbody">معطّلة حتى تفتحها بنفسك.</div></div>
     <div class="composer"><input id="in" placeholder="اكتب رسالتك…" disabled><button class="send" id="send" disabled>أرسل</button></div>
   </div>
-  <div class="foot"><span>لا شيء يُنشر من هذه الصفحة</span><span>عرض قراءة فقط</span></div>
+  <div class="foot"><span>لا شيء يُنشر من هذه الصفحة</span><span id="lastread">جارٍ أول قراءة…</span></div>
 </div>
 <script>
 var S = null;
@@ -138,7 +138,7 @@ function render(){
   var old = oldest();
   var tr = document.getElementById('truth');
   tr.innerHTML = '<span><b>أقدم تحقق بين الحالات: ' + (old ? esc(fmt(old)) : 'لا يوجد وقت مسجّل') + '</b> · لا بثّ حيّ ولا حركة</span>' +
-    '<span>' + (waiting ? (waiting + ' بند ينتظر إقرارك') : 'لا بند ينتظر إقرارك') + ' · قراءة عند فتح الصفحة فقط</span>';
+    '<span>' + (waiting ? (waiting + ' بند ينتظر إقرارك') : 'لا بند ينتظر إقرارك') + ' · قراءة دورية لا بثّ حيّ</span>';
 
   var lead = '<div class="rtag"><b>قاعة القيادة</b> · القرار والتنسيق</div><div class="grid2">';
   lead += desk({initial:'أ', name:'أسيل', role:'المالك · القرار',
@@ -176,12 +176,64 @@ function render(){
   document.getElementById('cnote').textContent = S.chatEnabled ? 'مفتوحة' : 'مغلقة الآن';
 }
 
-google.script.run
-  .withSuccessHandler(function(s){ S = s; render(); })
-  .withFailureHandler(function(e){
-    document.getElementById('truth').innerHTML = '<span class="err">تعذر قراءة الجدول: ' + esc(e && e.message ? e.message : 'خطأ غير معروف') + '</span>';
-  })
-  .getOfficeState();
+var INTERVAL_MS = 10000;
+var busy = false, timer = null, lastSig = '', lastOk = null;
+
+function clock(d){
+  try { return new Intl.DateTimeFormat('ar',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Asia/Makassar'}).format(d); }
+  catch(e){ return d.toISOString().slice(11,19); }
+}
+
+function setLastRead(){
+  var el = document.getElementById('lastread');
+  if(!el) return;
+  el.textContent = lastOk ? ('آخر قراءة ' + clock(lastOk) + ' · كل عشر ثوانٍ') : 'جارٍ أول قراءة…';
+}
+
+function signature(s){
+  var c = {};
+  for(var k in s){ if(k !== 'serverTime') c[k] = s[k]; }
+  return JSON.stringify(c);
+}
+
+function applyState(s){
+  lastOk = new Date();
+  setLastRead();
+  var sig = signature(s);
+  if(sig === lastSig) return;
+  lastSig = sig;
+  var q = document.getElementById('queue');
+  var top = q ? q.scrollTop : 0;
+  S = s;
+  render();
+  var q2 = document.getElementById('queue');
+  if(q2) q2.scrollTop = top;
+}
+
+function readFailed(e){
+  var el = document.getElementById('lastread');
+  if(el) el.textContent = 'تعذر التحديث' + (lastOk ? (' · آخر قراءة ناجحة ' + clock(lastOk)) : '');
+}
+
+function tick(){
+  if(busy) return;
+  busy = true;
+  google.script.run
+    .withSuccessHandler(function(s){ busy = false; applyState(s); })
+    .withFailureHandler(function(e){ busy = false; readFailed(e); })
+    .getOfficeState();
+}
+
+function startTimer(){ if(!timer) timer = setInterval(tick, INTERVAL_MS); }
+function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
+
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){ stopTimer(); }
+  else { tick(); startTimer(); }
+});
+
+tick();
+startTimer();
 </script>
 </body>
 </html>
