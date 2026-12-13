@@ -26,7 +26,7 @@
 
 وحيث تقصّر عن المطلوب أعلاه، بصراحة:
 
-- **تقرأ الجدول مرة واحدة عند فتح الصفحة.** لا بثّ ولا تحديث تلقائي ولا استطلاع دوري؛ ما يحدث بعد الفتح لا يظهر حتى يُعاد تحميل الصفحة.
+- **تستطلع الجدول كل عشر ثوانٍ، لا أكثر.** الصفحة تعيد القراءة كل عشر ثوانٍ وهي ظاهرة، وتتوقف تماماً حين يكون التبويب مخفياً؛ فالتغيير قد يتأخر حتى عشر ثوانٍ، ولا يوجد بثّ حقيقي من الخادم.
 - **الإرسال معطّل.** `sendChat` يرفض في الخادم، والصفحة لا تسجّل شيئاً. لا توجد بعد دورة طلب وردّ حيّة.
 - **لا قناة وصول للردود.** لا شيء يجلب ردّ خبير إلى الصفحة؛ الردود لا تدخل الصفحة أصلاً.
 - **قائمة العمل تعرض الأحدث فقط.** ثلاث صفوف ظاهرة من سجل الأحداث، لا قائمة مهام كاملة.
@@ -90,7 +90,7 @@
 
 **What this must become (the requirement):** a live conversation console, not a summary page. It updates by itself every few seconds so the queue, the expert states and the replies match reality within seconds, with no manual refresh and not only at page open. The owner writes a request in the page, it reaches the named experts, and their replies appear inside the page as they arrive. Every status carries real evidence and its own verified time, with nothing simulated or invented. Owner-only access, nothing public.
 
-**Where this version falls short, honestly:** it reads the sheet once when the page opens and never again; there is no streaming, polling or push. Sending is disabled (`sendChat` refuses server-side) and there is no live request/reply cycle. Nothing yet brings an expert's reply into the page. The queue shows the newest three log rows, not a full task list. That gap is the starting point for the next model.
+**Where this version falls short, honestly:** it polls the sheet every ten seconds while the tab is visible and stops when the tab is hidden, so a change can take up to ten seconds to appear and there is no real server push. Sending is disabled (`sendChat` refuses server-side) and there is no live request/reply cycle. Nothing yet brings an expert's reply into the page. The queue shows the newest three log rows, not a full task list. That gap is the starting point for the next model.
 
 **Quota note:** frequent polling of an Apps Script web app and a Google Sheet burns quotas — daily execution quotas for the script, read/write quotas for the sheet, and `CacheService` is size-limited with a six-hour maximum lifetime. Choose the update mechanism with those limits in mind: real streaming if possible, otherwise a calculated polling interval with a backoff when the quota is near, never a once-per-second poll. Apps Script also has no server push to the page, and any outbound call needs an OAuth scope.
 
