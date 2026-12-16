@@ -1,6 +1,5 @@
 <!doctype html>
-<html dir="rtl" lang="ar">
-<head>
+<html dir="rtl" lang="ar"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خط عمل أسيل</title>
@@ -20,6 +19,14 @@
   .sub{font-size:11px;color:var(--muted);margin-top:2px}
   .pill{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
     border-radius:999px;padding:5px 10px;font-size:11px;color:var(--muted);flex:0 0 auto}
+  .tabs{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;background:#e8e3d7;border-radius:12px;padding:3px}
+  .tab{border:0;background:transparent;color:#6f6a60;font:inherit;font-size:11.5px;font-weight:600;
+    padding:8px 4px;border-radius:9px;cursor:pointer}
+  .tab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.07)}
+  .views{flex:1 1 auto;min-height:0;position:relative}
+  .view{position:absolute;inset:0;display:none;flex-direction:column;gap:6px;min-height:0}
+  .view.on{display:flex}
+  .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
   .truth{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;
     background:var(--accent-soft);border-radius:11px;padding:7px 10px;font-size:10.5px;color:#5d4a24;line-height:1.45}
@@ -72,6 +79,11 @@
     font:inherit;font-size:11px;color:#a9a293}
   .send{border:0;border-radius:10px;background:#e9e3d6;color:#a9a293;font:inherit;font-size:11px;
     font-weight:600;padding:7px 14px}
+  .send:enabled{background:var(--accent);color:#fff;cursor:pointer}
+  .composer input:enabled{color:var(--ink)}
+  .rid{font-weight:700;color:var(--ink);letter-spacing:.02em}
+  .rq{font-size:10.5px;color:var(--ink);line-height:1.6}
+  .rq em{font-style:normal;color:var(--muted);font-size:9.5px;display:block}
   .foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
     font-size:9px;color:#a49d90;padding:0 2px}
   .err{color:var(--bad)}
@@ -86,15 +98,28 @@
     </div>
     <div class="pill"><span class="dot"></span>للمالك وحده</div>
   </div>
-  <div class="truth" id="truth">جارٍ قراءة الجدول…</div>
-  <div class="room" id="lead"></div>
-  <div class="corridor"><div class="stem"></div></div>
-  <div class="room" id="experts"></div>
-  <div class="queue" id="queue"></div>
+  <div class="tabs">
+    <button class="tab on" id="tab-chat">المحادثة</button>
+    <button class="tab" id="tab-work">العمل</button>
+    <button class="tab" id="tab-office">المكتب</button>
+  </div>
+  <div class="views">
+  <section class="view on" id="v-chat">
   <div class="chat">
-    <div class="chead"><span>المحادثة المؤقتة</span><em id="cnote">لا تُحفظ خارج الجلسة</em></div>
-    <div class="cbody"><div class="empty" id="cbody">معطّلة حتى تفتحها بنفسك.</div></div>
+    <div class="chead"><span>المحادثة المباشرة</span><em id="cnote">معطّلة في النسخة العامة</em></div>
+    <div class="cbody scroll"><div class="empty" id="cbody">النسخة العامة واجهة تصميم فقط: لا إرسال ولا ردّ.</div></div>
     <div class="composer"><input id="in" placeholder="اكتب رسالتك…" disabled><button class="send" id="send" disabled>أرسل</button></div>
+  </div>
+  </section>
+  <section class="view" id="v-work">
+  <div class="truth" id="truth"><span><b>نسخة تصميم</b> · لا قراءة ولا بيانات حقيقية</span><span>الشكل وحده</span></div>
+  <div class="queue scroll" id="queue"><div class="qhead"><span>قائمة العمل</span><em>بند تجريبي · يظهر هنا ما يُكتب في الجدول</em></div><div class="q"><div style="min-width:0"><div class="qt">بند تجريبي: عنوان البند يظهر هنا</div><div class="qm">نوع البند · بلا وقت مسجّل</div></div><div class="st waiting">بانتظار</div></div></div>
+  </section>
+  <section class="view" id="v-office">
+  <div class="room" id="lead"><div class="rtag"><b>قاعة القيادة</b> · القرار والتنسيق</div><div class="grid2"><div class="desk"><div class="row1"><div class="av">أ</div><div><div class="nm">أسيل</div><div class="rl">المالك · القرار</div></div></div><div class="chip wait"><i></i>بلا تحقق مسجّل</div></div><div class="desk"><div class="row1"><div class="av">و</div><div><div class="nm">الوسيط</div><div class="rl">ينفّذ ويُبلّغ</div></div></div><div class="chip wait"><i></i>بلا تحقق مسجّل</div></div></div></div>
+  <div class="corridor"><div class="stem"></div></div>
+  <div class="room scroll" id="experts"><div class="rtag"><b>غرفة الخبراء</b> · يُستشارون قبل كل قرار</div><div class="grid2"><div class="desk"><div class="row1"><div class="av">ج</div><div><div class="nm">جيمناي</div><div class="rl">القائد والحكم</div></div></div><div class="chip wait"><i></i>بلا تحقق مسجّل</div></div><div class="desk"><div class="row1"><div class="av">ك</div><div><div class="nm">كلود</div><div class="rl">المساعد الأول: الدقة والالتزام</div></div></div><div class="chip wait"><i></i>بلا تحقق مسجّل</div></div><div class="desk"><div class="row1"><div class="av">ت</div><div><div class="nm">تشات جيبتي</div><div class="rl">المساعد الثاني: الجودة والنتيجة</div></div></div><div class="chip wait"><i></i>بلا تحقق مسجّل</div></div><div class="desk"><div class="row1"><div class="av">م</div><div><div class="nm">ماوس</div><div class="rl">المدقق</div></div></div><div class="chip wait"><i></i>بلا تحقق مسجّل</div></div></div></div>
+  </section>
   </div>
   <div class="foot"><span>لا شيء يُنشر من هذه الصفحة</span><span id="lastread">جارٍ أول قراءة…</span></div>
 </div>
@@ -172,8 +197,7 @@ function render(){
   });
   document.getElementById('queue').innerHTML = q;
 
-  if(S.chatNotice) document.getElementById('cbody').textContent = S.chatNotice;
-  document.getElementById('cnote').textContent = S.chatEnabled ? 'مفتوحة' : 'مغلقة الآن';
+  // The panel owns its own text now: the server's old chat notice no longer applies.
 }
 
 var INTERVAL_MS = 10000;
@@ -216,6 +240,11 @@ function readFailed(e){
 }
 
 function tick(){
+  if(typeof google === 'undefined' || !google.script || !google.script.run){
+    var el = document.getElementById('lastread');
+    if(el) el.textContent = 'نسخة تصميم · بلا قراءة';
+    return;
+  }
   if(busy) return;
   busy = true;
   google.script.run
@@ -228,12 +257,36 @@ function startTimer(){ if(!timer) timer = setInterval(tick, INTERVAL_MS); }
 function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
 
 document.addEventListener('visibilitychange', function(){
-  if(document.hidden){ stopTimer(); }
-  else { tick(); startTimer(); }
+  if(document.hidden){ stopTimer(); stopRqPoll(); }
+  else { tick(); startTimer(); startRqPoll(); }
 });
+
+// ---------------------------------------------------------- panel (demo) ---
+// The public copy is a design mirror: the request, mail notice and reply loop
+// run only in the private deployment, so the composer here stays inert.
+
+function syncSend(){ var b = document.getElementById('send'); if(b) b.disabled = true; }
+function startRqPoll(){}
+function stopRqPoll(){}
+syncSend();
+
+// ------------------------------------------------------------------ tabs ---
+// One screen at a time. Nothing stacks, and the page itself never scrolls.
+function setView(name){
+  ['chat','work','office'].forEach(function(t){
+    var b = document.getElementById('tab-' + t);
+    var v = document.getElementById('v-' + t);
+    if(b) b.className = 'tab' + (t === name ? ' on' : '');
+    if(v) v.className = 'view' + (t === name ? ' on' : '');
+  });
+}
+document.getElementById('tab-chat').onclick = function(){ setView('chat'); };
+document.getElementById('tab-work').onclick = function(){ setView('work'); };
+document.getElementById('tab-office').onclick = function(){ setView('office'); };
 
 tick();
 startTimer();
 </script>
-</body>
-</html>
+
+
+</body></html>
